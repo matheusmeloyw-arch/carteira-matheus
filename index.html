@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#820AD1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Nu Carteira" />
-  <title>Nu Carteira — Simulador</title>
+  <meta name="apple-mobile-web-app-title" content="Nubank" />
+  <title>Nubank</title>
   <style>
     :root {
       --nu-purple: #820AD1;
-      --nu-purple-dark: #5C0596;
-      --nu-purple-soft: #F3E5FC;
+      --nu-purple-deep: #6807A8;
+      --nu-purple-soft: #F3E6FC;
       --nu-green: #00A868;
       --nu-green-soft: #E6F7F0;
-      --bg-page: #FFFFFF;
-      --bg-surface: #F5F5F7;
-      --text-main: #111111;
-      --text-muted: #6B6B76;
-      --border-light: #E8E8EE;
+      --surface: #F5F5F7;
+      --card-bg: #FFFFFF;
+      --ink: #111111;
+      --muted: #6B6B76;
+      --line: #ECECEF;
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
@@ -33,243 +33,250 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-page);
-      color: var(--text-main);
+      background: #FFFFFF;
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100%;
       overflow-x: hidden;
     }
 
-    /* Banner de notificação corrigido para não cortar no topo do iPhone */
-    .incoming-banner {
+    /* Banner de notificação ajustado para safe-area do iPhone */
+    .nu-notif-banner {
       position: fixed;
       top: calc(var(--safe-top) + 10px);
       left: 50%;
-      transform: translate(-50%, -150%);
+      transform: translate(-50%, -160%);
       width: calc(100% - 24px);
       max-width: 430px;
       background: rgba(24, 24, 28, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       color: #FFFFFF;
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 13px 14px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       z-index: 9999;
       display: flex;
       align-items: center;
       gap: 12px;
       opacity: 0;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      cursor: pointer;
     }
 
-    .incoming-banner.show {
+    .nu-notif-banner.show {
       transform: translate(-50%, 0);
       opacity: 1;
-      pointer-events: auto;
     }
 
-    .incoming-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+    .nu-notif-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: var(--nu-purple);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-weight: 800;
-      font-size: 15px;
-      color: #FFFFFF;
     }
 
-    .incoming-content {
+    .nu-notif-body {
       flex: 1;
       min-width: 0;
     }
 
-    .incoming-top-row {
+    .nu-notif-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 2px;
+      font-size: 11px;
     }
 
-    .incoming-app {
-      font-size: 11px;
+    .nu-notif-tag {
+      color: #D8A4FF;
       font-weight: 700;
-      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #D59BFF;
+      letter-spacing: 0.04em;
     }
 
-    .incoming-time {
-      font-size: 11px;
-      color: #A8A8B3;
+    .nu-notif-time {
+      color: #A6A6B2;
       flex-shrink: 0;
     }
 
-    .incoming-title {
-      font-size: 14px;
+    .nu-notif-sender {
+      font-size: 14.5px;
       font-weight: 700;
       color: #FFFFFF;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .incoming-desc {
+    .nu-notif-text {
       font-size: 12.5px;
-      color: #D8D8E0;
+      color: #DFDFE8;
       margin-top: 2px;
-      white-space: normal;
       line-height: 1.3;
     }
 
-    .incoming-amount {
+    .nu-notif-val {
       color: #3BE89B;
       font-weight: 700;
     }
 
-    /* Cabeçalho roxo Nubank */
-    .header {
+    /* Topo roxo estilo app Nubank */
+    .nu-hero {
       background: var(--nu-purple);
       color: #FFFFFF;
-      padding: calc(var(--safe-top) + 14px) 20px 24px;
+      padding: calc(var(--safe-top) + 14px) 20px 26px;
     }
 
-    .header-top {
+    .nu-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
-    .profile-pill {
+    .nu-user-trigger {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 6px 10px 6px 4px;
+      padding: 6px 12px 6px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       cursor: pointer;
     }
 
-    .avatar {
-      width: 42px;
-      height: 42px;
+    .nu-avatar {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: var(--nu-purple-dark);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: var(--nu-purple-deep);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
-      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
     }
 
-    .greeting-sub {
+    .nu-hello-small {
       font-size: 12px;
       color: rgba(255, 255, 255, 0.82);
-      line-height: 1.15;
     }
 
-    .greeting-name {
-      font-size: 16px;
+    .nu-hello-name {
+      font-size: 16.5px;
       font-weight: 700;
       color: #FFFFFF;
-      line-height: 1.25;
     }
 
-    .header-actions {
+    .nu-top-icons {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
+    .nu-circle-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
       border: none;
       background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
-      font-size: 18px;
+      font-size: 12.5px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .balance-label {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 6px;
+    .nu-account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
     }
 
-    .balance-value {
-      font-size: 28px;
+    .nu-account-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .nu-balance {
+      font-size: 27px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: #FFFFFF;
     }
 
-    /* Corpo principal */
-    .main {
-      padding: 20px 20px calc(var(--safe-bottom) + 32px);
+    /* Conteúdo claro */
+    .nu-content {
       max-width: 520px;
       margin: 0 auto;
+      padding: 20px 20px calc(var(--safe-bottom) + 32px);
     }
 
-    .quick-actions {
+    .nu-actions {
       display: flex;
       gap: 14px;
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
       scrollbar-width: none;
     }
 
-    .quick-actions::-webkit-scrollbar {
+    .nu-actions::-webkit-scrollbar {
       display: none;
     }
 
-    .action-item {
+    .nu-action {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      min-width: 68px;
+      min-width: 72px;
       cursor: pointer;
     }
 
-    .action-circle {
-      width: 62px;
-      height: 62px;
+    .nu-action-bubble {
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background: var(--bg-surface);
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--ink);
+      text-align: center;
+      padding: 0 6px;
     }
 
-    .action-title {
+    .nu-action-label {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--ink);
       text-align: center;
     }
 
-    .card-box {
-      margin-top: 18px;
-      background: var(--bg-surface);
-      border-radius: 16px;
-      padding: 16px;
+    .nu-banner-card {
+      margin-top: 20px;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 15px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -277,39 +284,44 @@
       cursor: pointer;
     }
 
-    .card-box-left {
+    .nu-banner-left {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .card-box-title {
+    .nu-banner-title {
       font-size: 14px;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--ink);
     }
 
-    .card-box-sub {
+    .nu-banner-sub {
       font-size: 12.5px;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-top: 2px;
     }
 
-    .section-header {
-      margin-top: 26px;
-      margin-bottom: 14px;
+    .nu-divider {
+      height: 2px;
+      background: var(--surface);
+      margin: 22px 0;
+    }
+
+    .nu-section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 14px;
     }
 
-    .section-title {
+    .nu-section-title {
       font-size: 17px;
       font-weight: 700;
       margin: 0;
     }
 
-    .reset-btn {
+    .nu-pill-btn {
       border: none;
       background: var(--nu-purple-soft);
       color: var(--nu-purple);
@@ -320,29 +332,29 @@
       cursor: pointer;
     }
 
-    .tx-list {
+    .nu-tx-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .tx-item {
+    .nu-tx-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--line);
     }
 
-    .tx-left {
+    .nu-tx-left {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
     }
 
-    .tx-icon {
+    .nu-tx-badge {
       width: 40px;
       height: 40px;
       border-radius: 50%;
@@ -350,21 +362,21 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 12px;
       flex-shrink: 0;
     }
 
-    .tx-icon.in {
+    .nu-tx-badge.in {
       background: var(--nu-green-soft);
       color: var(--nu-green);
     }
 
-    .tx-icon.out {
-      background: var(--bg-surface);
-      color: var(--text-main);
+    .nu-tx-badge.out {
+      background: var(--surface);
+      color: var(--ink);
     }
 
-    .tx-name {
+    .nu-tx-name {
       font-size: 14.5px;
       font-weight: 700;
       white-space: nowrap;
@@ -372,121 +384,150 @@
       text-overflow: ellipsis;
     }
 
-    .tx-meta {
+    .nu-tx-sub {
       font-size: 12.5px;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-top: 2px;
     }
 
-    .tx-right {
+    .nu-tx-right {
       text-align: right;
       flex-shrink: 0;
     }
 
-    .tx-amount {
+    .nu-tx-val {
       font-size: 14.5px;
       font-weight: 700;
     }
 
-    .tx-amount.in {
+    .nu-tx-val.in {
       color: var(--nu-green);
     }
 
-    .tx-amount.out {
-      color: var(--text-main);
+    .nu-tx-val.out {
+      color: var(--ink);
     }
 
-    .tx-time {
+    .nu-tx-time {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-top: 2px;
     }
 
-    /* Modal oculto do simulador */
-    .modal-backdrop {
+    /* Modal secreto aberto ao segurar 1.5s no nome */
+    .nu-modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.58);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 10000;
       padding: 16px;
+      z-index: 10000;
     }
 
-    .modal-backdrop.open {
+    .nu-modal-bg.open {
       display: flex;
     }
 
-    .modal-card {
+    .nu-modal {
       width: 100%;
       max-width: 440px;
       background: #FFFFFF;
       border-radius: 22px;
       padding: 20px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
     }
 
-    .modal-header {
+    .nu-modal-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
     }
 
-    .modal-title {
+    .nu-modal-title {
+      margin: 0;
       font-size: 17px;
       font-weight: 800;
-      margin: 0;
     }
 
-    .close-btn {
-      border: none;
-      background: var(--bg-surface);
+    .nu-close {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: 16px;
+      border: none;
+      background: var(--surface);
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .field-group {
+    .nu-replay-box {
+      background: var(--nu-purple-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nu-replay-info {
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .nu-replay-btn {
+      border: none;
+      background: var(--nu-purple);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nu-field {
       margin-bottom: 12px;
     }
 
-    .field-label {
+    .nu-label {
       display: block;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: 5px;
     }
 
-    .field-input {
+    .nu-input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
-      border: 1px solid var(--border-light);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
       font-size: 14.5px;
       font-family: inherit;
-      color: var(--text-main);
-      background: var(--bg-surface);
     }
 
-    .grid-2 {
+    .nu-row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .btn-row {
+    .nu-btns {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
-    .btn-primary {
+    .nu-btn-main {
       flex: 1;
       border: none;
       background: var(--nu-purple);
@@ -498,10 +539,10 @@
       cursor: pointer;
     }
 
-    .btn-secondary {
+    .nu-btn-sec {
       border: none;
-      background: var(--bg-surface);
-      color: var(--text-main);
+      background: var(--surface);
+      color: var(--ink);
       font-weight: 700;
       font-size: 13.5px;
       padding: 13px 14px;
@@ -509,383 +550,413 @@
       cursor: pointer;
     }
 
-    .sim-status {
+    .nu-status {
       margin-top: 10px;
       font-size: 12.5px;
-      color: var(--nu-purple);
       font-weight: 600;
+      color: var(--nu-purple);
       min-height: 18px;
     }
   </style>
 </head>
 <body>
   <!-- Banner de notificação de transferência recebida -->
-  <div id="incomingBanner" class="incoming-banner" role="alert" aria-live="assertive">
-    <div class="incoming-badge">Nu</div>
-    <div class="incoming-content">
-      <div class="incoming-top-row">
-        <span class="incoming-app">Transferência recebida</span>
-        <span id="bannerTime" class="incoming-time">Agora</span>
+  <div id="nuNotifBanner" class="nu-notif-banner" role="alert" aria-live="assertive">
+    <div class="nu-notif-icon">Nu</div>
+    <div class="nu-notif-body">
+      <div class="nu-notif-top">
+        <span class="nu-notif-tag">Transferência recebida</span>
+        <span id="nuNotifTime" class="nu-notif-time">Agora</span>
       </div>
-      <div id="bannerSender" class="incoming-title">Camila Rocha</div>
-      <div id="bannerDesc" class="incoming-desc">
-        Pix recebido no valor de <span id="bannerAmount" class="incoming-amount">R$ 1.850,00</span>
+      <div id="nuNotifSender" class="nu-notif-sender">Lucas Almeida</div>
+      <div id="nuNotifText" class="nu-notif-text">
+        Você recebeu um Pix de <span id="nuNotifAmount" class="nu-notif-val">R$ 1.850,00</span>
       </div>
     </div>
   </div>
 
   <!-- Cabeçalho roxo -->
-  <header class="header">
-    <div class="header-top">
-      <!-- Segure por 1.5s aqui para abrir o painel de notificação -->
-      <div id="secretTrigger" class="profile-pill" title="Segure para abrir o simulador">
-        <div class="avatar">M</div>
+  <header class="nu-hero">
+    <div class="nu-topbar">
+      <!-- Segure por 1.5s no nome para abrir o painel e rever a notificação -->
+      <div id="nameHoldTrigger" class="nu-user-trigger" title="Segure para abrir opções da notificação">
+        <div class="nu-avatar">M</div>
         <div>
-          <div class="greeting-sub">Conta</div>
-          <div class="greeting-name">Olá, Matheus</div>
+          <div class="nu-hello-small">Conta</div>
+          <div class="nu-hello-name">Olá, Matheus</div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button id="toggleEyeBtn" class="icon-btn" type="button" aria-label="Mostrar ou ocultar saldo">👁</button>
-        <button id="bellBtn" class="icon-btn" type="button" aria-label="Última notificação">🔔</button>
+      <div class="nu-top-icons">
+        <button id="eyeToggle" class="nu-circle-btn" type="button" aria-label="Mostrar ou ocultar saldo">Ocultar</button>
+        <button id="replayQuickBtn" class="nu-circle-btn" type="button" aria-label="Rever última notificação">Aviso</button>
       </div>
     </div>
 
-    <div class="balance-label">Saldo disponível</div>
-    <div id="balanceDisplay" class="balance-value">R$ 4.200,00</div>
+    <div class="nu-account-row">
+      <span class="nu-account-label">Conta</span>
+      <span style="font-size:16px;opacity:0.9;">&rsaquo;</span>
+    </div>
+    <div id="accountBalance" class="nu-balance">R$ 4.200,00</div>
   </header>
 
-  <main class="main">
-    <div class="quick-actions">
-      <div class="action-item" onclick="quickNotifyPreset()">
-        <div class="action-circle">💠</div>
-        <span class="action-title">Área Pix</span>
+  <main class="nu-content">
+    <div class="nu-actions">
+      <div class="nu-action" onclick="openPanel()">
+        <div class="nu-action-bubble">PIX</div>
+        <span class="nu-action-label">Área Pix</span>
       </div>
-      <div class="action-item" onclick="openSimModal()">
-        <div class="action-circle">📥</div>
-        <span class="action-title">Receber</span>
+      <div class="nu-action" onclick="replayLastNotification()">
+        <div class="nu-action-bubble">REVER</div>
+        <span class="nu-action-label">Rever aviso</span>
       </div>
-      <div class="action-item" onclick="openSimModal()">
-        <div class="action-circle">💸</div>
-        <span class="action-title">Transferir</span>
+      <div class="nu-action" onclick="openPanel()">
+        <div class="nu-action-bubble">ENVIO</div>
+        <span class="nu-action-label">Transferir</span>
       </div>
-      <div class="action-item" onclick="openSimModal()">
-        <div class="action-circle">🐷</div>
-        <span class="action-title">Caixinhas</span>
+      <div class="nu-action" onclick="openPanel()">
+        <div class="nu-action-bubble">COFRE</div>
+        <span class="nu-action-label">Caixinhas</span>
       </div>
     </div>
 
-    <div class="card-box" onclick="openSimModal()">
-      <div class="card-box-left">
-        <div class="action-circle" style="width:44px;height:44px;font-size:18px;background:#FFFFFF;">💳</div>
+    <div class="nu-banner-card" onclick="openPanel()">
+      <div class="nu-banner-left">
+        <div class="nu-action-bubble" style="width:42px;height:42px;font-size:11px;background:#FFFFFF;">CARD</div>
         <div>
-          <div class="card-box-title">Meus cartões</div>
-          <div class="card-box-sub">Toque para simular entrada ou segure no seu nome</div>
+          <div class="nu-banner-title">Meus cartões</div>
+          <div class="nu-banner-sub">Segure no seu nome para rever ou disparar notificação</div>
         </div>
       </div>
-      <span style="font-weight:700;color:#6B6B76;">›</span>
+      <span style="font-weight:700;color:#6B6B76;">&rsaquo;</span>
     </div>
 
-    <div class="section-header">
-      <h2 class="section-title">Extrato</h2>
-      <button id="resetDemoBtn" class="reset-btn" type="button">Restaurar padrão</button>
+    <div class="nu-divider"></div>
+
+    <div class="nu-section-head">
+      <h2 class="nu-section-title">Extrato</h2>
+      <button id="resetBtn" class="nu-pill-btn" type="button">Restaurar padrão</button>
     </div>
 
-    <div id="txList" class="tx-list"></div>
+    <div id="txContainer" class="nu-tx-list"></div>
   </main>
 
-  <!-- Modal secreto do simulador -->
-  <div id="simModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">Simular notificação recebida</h3>
-        <button id="closeModalBtn" class="close-btn" type="button">✕</button>
+  <!-- Painel secreto (1.5s segurando no nome) -->
+  <div id="secretPanel" class="nu-modal-bg" aria-hidden="true">
+    <div class="nu-modal">
+      <div class="nu-modal-top">
+        <h3 class="nu-modal-title">Notificação de transferência</h3>
+        <button id="closePanelBtn" class="nu-close" type="button">X</button>
       </div>
 
-      <div class="field-group">
-        <label class="field-label" for="senderInput">Quem enviou</label>
-        <input id="senderInput" class="field-input" type="text" value="Camila Rocha" />
+      <!-- Opção direta para rever a última notificação recebida sem alterar saldo -->
+      <div class="nu-replay-box">
+        <div id="lastNotifSummary" class="nu-replay-info">
+          Última: <strong>Lucas Almeida</strong> &bull; <strong>R$ 1.850,00</strong>
+        </div>
+        <button id="replayInPanelBtn" class="nu-replay-btn" type="button">Rever notificação</button>
       </div>
 
-      <div class="grid-2">
-        <div class="field-group">
-          <label class="field-label" for="amountInput">Valor recebido (R$)</label>
-          <input id="amountInput" class="field-input" type="number" step="0.01" min="0.01" value="1850.00" />
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="countInput">Quantidade</label>
-          <input id="countInput" class="field-input" type="number" min="1" max="20" value="1" />
-        </div>
+      <div class="nu-field">
+        <label class="nu-label" for="senderField">Quem enviou</label>
+        <input id="senderField" class="nu-input" type="text" value="Lucas Almeida" />
       </div>
 
-      <div class="grid-2">
-        <div class="field-group">
-          <label class="field-label" for="delayInput">Atraso inicial (seg)</label>
-          <input id="delayInput" class="field-input" type="number" min="0" max="60" value="1" />
+      <div class="nu-row-2">
+        <div class="nu-field">
+          <label class="nu-label" for="amountField">Valor recebido (R$)</label>
+          <input id="amountField" class="nu-input" type="number" step="0.01" min="0.01" value="1850.00" />
         </div>
 
-        <div class="field-group">
-          <label class="field-label" for="intervalInput">Intervalo (seg)</label>
-          <input id="intervalInput" class="field-input" type="number" min="1" max="60" value="3" />
+        <div class="nu-field">
+          <label class="nu-label" for="countField">Quantidade</label>
+          <input id="countField" class="nu-input" type="number" min="1" max="20" value="1" />
         </div>
       </div>
 
-      <div class="btn-row">
-        <button id="startSimBtn" class="btn-primary" type="button">Disparar notificação</button>
-        <button id="cancelSimBtn" class="btn-secondary" type="button" style="display:none;">Cancelar</button>
+      <div class="nu-row-2">
+        <div class="nu-field">
+          <label class="nu-label" for="delayField">Atraso inicial (seg)</label>
+          <input id="delayField" class="nu-input" type="number" min="0" max="60" value="1" />
+        </div>
+
+        <div class="nu-field">
+          <label class="nu-label" for="intervalField">Intervalo (seg)</label>
+          <input id="intervalField" class="nu-input" type="number" min="1" max="60" value="3" />
+        </div>
       </div>
 
-      <div id="simStatus" class="sim-status"></div>
+      <div class="nu-btns">
+        <button id="triggerSimBtn" class="nu-btn-main" type="button">Disparar transferência</button>
+        <button id="cancelSimBtn" class="nu-btn-sec" type="button" style="display:none;">Cancelar</button>
+      </div>
+
+      <div id="panelStatus" class="nu-status"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      balance: 'nubank_pwa_v1_balance',
-      txs: 'nubank_pwa_v1_txs',
-      hidden: 'nubank_pwa_v1_hidden'
+    const KEYS = {
+      balance: 'nu_sim_v2_balance',
+      txs: 'nu_sim_v2_txs',
+      hidden: 'nu_sim_v2_hidden',
+      lastNotif: 'nu_sim_v2_last_notif'
     };
 
-    const DEFAULT_BALANCE = 4200.00;
-    const DEFAULT_TXS = [
-      { id: 1, name: 'Camila Rocha', type: 'in', method: 'Pix recebido', amount: 1850.00, time: 'Agora' },
-      { id: 2, name: 'Mercado Bom Dia', type: 'out', method: 'Débito', amount: 84.90, time: 'Hoje' },
-      { id: 3, name: 'Caixinha Reserva', type: 'in', method: 'Rendimento', amount: 120.00, time: 'Ontem' }
+    const INIT_BALANCE = 4200.00;
+    const INIT_TXS = [
+      { id: 1, name: 'Lucas Almeida', type: 'in', method: 'Pix recebido', amount: 1850.00, time: 'Agora' },
+      { id: 2, name: 'Padaria Central', type: 'out', method: 'Débito', amount: 38.90, time: 'Hoje' },
+      { id: 3, name: 'Caixinha Turbo', type: 'in', method: 'Transferência', amount: 250.00, time: 'Ontem' }
     ];
 
-    let balance = DEFAULT_BALANCE;
-    let transactions = [...DEFAULT_TXS];
-    let balanceHidden = false;
-    let bannerTimeout = null;
-    let simTimeouts = [];
+    const INIT_LAST_NOTIF = {
+      sender: 'Lucas Almeida',
+      amount: 1850.00,
+      time: 'Agora'
+    };
 
-    function formatBRL(value) {
-      return Number(value || 0).toLocaleString('pt-BR', {
+    let balance = INIT_BALANCE;
+    let txs = [...INIT_TXS];
+    let hidden = false;
+    let lastNotif = { ...INIT_LAST_NOTIF };
+    let bannerTimer = null;
+    let scheduledIds = [];
+
+    function brl(val) {
+      return Number(val || 0).toLocaleString('pt-BR', {
         style: 'currency',
         currency: 'BRL'
       });
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEYS.balance, String(balance));
-      localStorage.setItem(STORAGE_KEYS.txs, JSON.stringify(transactions));
-      localStorage.setItem(STORAGE_KEYS.hidden, String(balanceHidden));
-    }
-
-    function loadState() {
-      const savedBal = localStorage.getItem(STORAGE_KEYS.balance);
-      const savedTxs = localStorage.getItem(STORAGE_KEYS.txs);
-      const savedHidden = localStorage.getItem(STORAGE_KEYS.hidden);
-
-      balance = savedBal !== null ? parseFloat(savedBal) : DEFAULT_BALANCE;
-      if (Number.isNaN(balance)) balance = DEFAULT_BALANCE;
-
-      if (savedTxs) {
-        try {
-          const parsed = JSON.parse(savedTxs);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            transactions = parsed;
-          }
-        } catch (_) {
-          transactions = [...DEFAULT_TXS];
-        }
-      }
-
-      balanceHidden = savedHidden === 'true';
-    }
-
-    function renderUI() {
-      const balanceEl = document.getElementById('balanceDisplay');
-      const eyeBtn = document.getElementById('toggleEyeBtn');
-      balanceEl.textContent = balanceHidden ? 'R$ •••••' : formatBRL(balance);
-      eyeBtn.textContent = balanceHidden ? '🙈' : '👁';
-
-      const listEl = document.getElementById('txList');
-      listEl.innerHTML = '';
-
-      transactions.forEach((tx) => {
-        const isIn = tx.type === 'in';
-        const item = document.createElement('div');
-        item.className = 'tx-item';
-        item.innerHTML = `
-          <div class="tx-left">
-            <div class="tx-icon ${isIn ? 'in' : 'out'}">${isIn ? '↓' : '↑'}</div>
-            <div style="min-width:0;">
-              <div class="tx-name">${escapeHtml(tx.name)}</div>
-              <div class="tx-meta">${escapeHtml(tx.method)}</div>
-            </div>
-          </div>
-          <div class="tx-right">
-            <div class="tx-amount ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${formatBRL(tx.amount)}</div>
-            <div class="tx-time">${escapeHtml(tx.time)}</div>
-          </div>
-        `;
-        listEl.appendChild(item);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
+    function esc(text) {
+      return String(text)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function showIncomingNotification(sender, amount) {
-      const banner = document.getElementById('incomingBanner');
-      const senderEl = document.getElementById('bannerSender');
-      const amountEl = document.getElementById('bannerAmount');
-      const timeEl = document.getElementById('bannerTime');
+    function saveAll() {
+      localStorage.setItem(KEYS.balance, String(balance));
+      localStorage.setItem(KEYS.txs, JSON.stringify(txs));
+      localStorage.setItem(KEYS.hidden, String(hidden));
+      localStorage.setItem(KEYS.lastNotif, JSON.stringify(lastNotif));
+    }
 
-      senderEl.textContent = sender || 'Transferência Pix';
-      amountEl.textContent = formatBRL(amount);
-      timeEl.textContent = 'Agora';
+    function loadAll() {
+      const b = localStorage.getItem(KEYS.balance);
+      const t = localStorage.getItem(KEYS.txs);
+      const h = localStorage.getItem(KEYS.hidden);
+      const ln = localStorage.getItem(KEYS.lastNotif);
+
+      balance = b !== null && !Number.isNaN(parseFloat(b)) ? parseFloat(b) : INIT_BALANCE;
+
+      if (t) {
+        try {
+          const parsed = JSON.parse(t);
+          if (Array.isArray(parsed) && parsed.length) txs = parsed;
+        } catch (_) {}
+      }
+
+      hidden = h === 'true';
+
+      if (ln) {
+        try {
+          const parsedNotif = JSON.parse(ln);
+          if (parsedNotif && parsedNotif.sender) {
+            lastNotif = parsedNotif;
+          }
+        } catch (_) {}
+      }
+    }
+
+    function updateLastNotifUI() {
+      const summary = document.getElementById('lastNotifSummary');
+      summary.innerHTML = `Última: <strong>${esc(lastNotif.sender)}</strong> &bull; <strong>${esc(brl(lastNotif.amount))}</strong>`;
+    }
+
+    function renderScreen() {
+      document.getElementById('accountBalance').textContent = hidden ? 'R$ -----' : brl(balance);
+      document.getElementById('eyeToggle').textContent = hidden ? 'Mostrar' : 'Ocultar';
+      updateLastNotifUI();
+
+      const container = document.getElementById('txContainer');
+      container.innerHTML = '';
+
+      txs.forEach((item) => {
+        const isIn = item.type === 'in';
+        const row = document.createElement('div');
+        row.className = 'nu-tx-row';
+        row.innerHTML = `
+          <div class="nu-tx-left">
+            <div class="nu-tx-badge ${isIn ? 'in' : 'out'}">${isIn ? 'IN' : 'OUT'}</div>
+            <div style="min-width:0;">
+              <div class="nu-tx-name">${esc(item.name)}</div>
+              <div class="nu-tx-sub">${esc(item.method)}</div>
+            </div>
+          </div>
+          <div class="nu-tx-right">
+            <div class="nu-tx-val ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'} ${esc(brl(item.amount))}</div>
+            <div class="nu-tx-time">${esc(item.time)}</div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function showBanner(sender, amount, timeLabel = 'Agora') {
+      const banner = document.getElementById('nuNotifBanner');
+      document.getElementById('nuNotifSender').textContent = sender || 'Transferência Pix';
+      document.getElementById('nuNotifAmount').textContent = brl(amount);
+      document.getElementById('nuNotifTime').textContent = timeLabel;
 
       if (navigator.vibrate) {
-        navigator.vibrate([80, 40, 80]);
+        navigator.vibrate([70, 35, 70]);
       }
 
       banner.classList.remove('show');
       void banner.offsetWidth;
       banner.classList.add('show');
 
-      clearTimeout(bannerTimeout);
-      bannerTimeout = setTimeout(() => {
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
         banner.classList.remove('show');
       }, 4200);
     }
 
-    function triggerIncomingTransfer(sender, amount) {
-      const cleanAmount = Number(amount);
-      if (Number.isNaN(cleanAmount) || cleanAmount <= 0) return;
+    function replayLastNotification() {
+      closePanel();
+      showBanner(lastNotif.sender, lastNotif.amount, lastNotif.time || 'Agora');
+    }
 
-      const cleanSender = (sender || 'Contato Pix').trim();
-      balance = Number((balance + cleanAmount).toFixed(2));
+    function receiveTransfer(sender, amount) {
+      const val = Number(amount);
+      if (Number.isNaN(val) || val <= 0) return;
 
-      transactions.unshift({
+      const who = (sender || 'Contato Pix').trim();
+      balance = Number((balance + val).toFixed(2));
+
+      txs.unshift({
         id: Date.now() + Math.random(),
-        name: cleanSender,
+        name: who,
         type: 'in',
         method: 'Pix recebido',
-        amount: cleanAmount,
+        amount: val,
         time: 'Agora'
       });
 
-      saveState();
-      renderUI();
-      showIncomingNotification(cleanSender, cleanAmount);
+      lastNotif = {
+        sender: who,
+        amount: val,
+        time: 'Agora'
+      };
+
+      saveAll();
+      renderScreen();
+      showBanner(who, val, 'Agora');
     }
 
-    function quickNotifyPreset() {
-      const sender = document.getElementById('senderInput').value || 'Camila Rocha';
-      const amount = parseFloat(document.getElementById('amountInput').value) || 1850.00;
-      triggerIncomingTransfer(sender, amount);
+    function openPanel() {
+      updateLastNotifUI();
+      document.getElementById('secretPanel').classList.add('open');
+      document.getElementById('secretPanel').setAttribute('aria-hidden', 'false');
     }
 
-    function openSimModal() {
-      document.getElementById('simModal').classList.add('open');
-      document.getElementById('simModal').setAttribute('aria-hidden', 'false');
+    function closePanel() {
+      document.getElementById('secretPanel').classList.remove('open');
+      document.getElementById('secretPanel').setAttribute('aria-hidden', 'true');
     }
 
-    function closeSimModal() {
-      document.getElementById('simModal').classList.remove('open');
-      document.getElementById('simModal').setAttribute('aria-hidden', 'true');
-    }
-
-    function clearScheduledSim() {
-      simTimeouts.forEach((id) => clearTimeout(id));
-      simTimeouts = [];
+    function clearTimers() {
+      scheduledIds.forEach((id) => clearTimeout(id));
+      scheduledIds = [];
       document.getElementById('cancelSimBtn').style.display = 'none';
-      document.getElementById('simStatus').textContent = '';
+      document.getElementById('panelStatus').textContent = '';
     }
 
-    function startScheduledSim() {
-      clearScheduledSim();
+    function runSimulation() {
+      clearTimers();
 
-      const sender = document.getElementById('senderInput').value.trim() || 'Camila Rocha';
-      const amount = parseFloat(document.getElementById('amountInput').value);
-      const count = Math.max(1, Math.min(20, parseInt(document.getElementById('countInput').value, 10) || 1));
-      const initialDelaySec = Math.max(0, parseFloat(document.getElementById('delayInput').value) || 0);
-      const intervalSec = Math.max(1, parseFloat(document.getElementById('intervalInput').value) || 3);
+      const sender = document.getElementById('senderField').value.trim() || 'Lucas Almeida';
+      const amount = parseFloat(document.getElementById('amountField').value);
+      const count = Math.max(1, Math.min(20, parseInt(document.getElementById('countField').value, 10) || 1));
+      const delaySec = Math.max(0, parseFloat(document.getElementById('delayField').value) || 0);
+      const intervalSec = Math.max(1, parseFloat(document.getElementById('intervalField').value) || 3);
 
       if (Number.isNaN(amount) || amount <= 0) {
-        document.getElementById('simStatus').textContent = 'Digite um valor válido maior que zero.';
+        document.getElementById('panelStatus').textContent = 'Informe um valor maior que zero.';
         return;
       }
 
-      const statusEl = document.getElementById('simStatus');
+      const statusEl = document.getElementById('panelStatus');
       const cancelBtn = document.getElementById('cancelSimBtn');
       cancelBtn.style.display = 'inline-block';
 
       for (let i = 0; i < count; i++) {
-        const triggerMs = (initialDelaySec + i * intervalSec) * 1000;
-        const tid = setTimeout(() => {
-          triggerIncomingTransfer(sender, amount);
+        const ms = (delaySec + i * intervalSec) * 1000;
+        const id = setTimeout(() => {
+          receiveTransfer(sender, amount);
           if (i === count - 1) {
-            statusEl.textContent = 'Simulação concluída.';
+            statusEl.textContent = 'Concluído.';
             cancelBtn.style.display = 'none';
           } else {
             statusEl.textContent = `Recebida ${i + 1} de ${count}...`;
           }
-        }, triggerMs);
-        simTimeouts.push(tid);
+        }, ms);
+        scheduledIds.push(id);
       }
 
-      closeSimModal();
-      showIncomingNotification('Simulação agendada', amount);
+      closePanel();
     }
 
-    // Gatilho de 1.5s no cabeçalho do nome ("Olá, Matheus")
-    const triggerEl = document.getElementById('secretTrigger');
-    let pressTimer = null;
+    const nameHold = document.getElementById('nameHoldTrigger');
+    let holdTimer = null;
 
-    function startLongPress() {
-      clearTimeout(pressTimer);
-      pressTimer = setTimeout(() => {
-        openSimModal();
+    function beginHold() {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        openPanel();
       }, 1500);
     }
 
-    function cancelLongPress() {
-      clearTimeout(pressTimer);
+    function endHold() {
+      clearTimeout(holdTimer);
     }
 
-    triggerEl.addEventListener('touchstart', startLongPress, { passive: true });
-    triggerEl.addEventListener('touchend', cancelLongPress);
-    triggerEl.addEventListener('touchcancel', cancelLongPress);
-    triggerEl.addEventListener('mousedown', startLongPress);
-    triggerEl.addEventListener('mouseup', cancelLongPress);
-    triggerEl.addEventListener('mouseleave', cancelLongPress);
+    nameHold.addEventListener('touchstart', beginHold, { passive: true });
+    nameHold.addEventListener('touchend', endHold);
+    nameHold.addEventListener('touchcancel', endHold);
+    nameHold.addEventListener('mousedown', beginHold);
+    nameHold.addEventListener('mouseup', endHold);
+    nameHold.addEventListener('mouseleave', endHold);
 
-    document.getElementById('toggleEyeBtn').addEventListener('click', () => {
-      balanceHidden = !balanceHidden;
-      saveState();
-      renderUI();
+    document.getElementById('eyeToggle').addEventListener('click', () => {
+      hidden = !hidden;
+      saveAll();
+      renderScreen();
     });
 
-    document.getElementById('bellBtn').addEventListener('click', quickNotifyPreset);
-    document.getElementById('closeModalBtn').addEventListener('click', closeSimModal);
-    document.getElementById('startSimBtn').addEventListener('click', startScheduledSim);
-    document.getElementById('cancelSimBtn').addEventListener('click', clearScheduledSim);
+    document.getElementById('replayQuickBtn').addEventListener('click', replayLastNotification);
+    document.getElementById('replayInPanelBtn').addEventListener('click', replayLastNotification);
+    document.getElementById('closePanelBtn').addEventListener('click', closePanel);
+    document.getElementById('triggerSimBtn').addEventListener('click', runSimulation);
+    document.getElementById('cancelSimBtn').addEventListener('click', clearTimers);
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      clearScheduledSim();
-      balance = DEFAULT_BALANCE;
-      transactions = [...DEFAULT_TXS];
-      saveState();
-      renderUI();
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      clearTimers();
+      balance = INIT_BALANCE;
+      txs = [...INIT_TXS];
+      lastNotif = { ...INIT_LAST_NOTIF };
+      saveAll();
+      renderScreen();
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderUI();
+      loadAll();
+      renderScreen();
     });
   </script>
 </body>
 </html>
-            
-
-    
