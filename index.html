@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Olá, Matheus" />
+  <title>Olá, Matheus — Carteira Digital</title>
+  <style>
+    :root {
+      --roxo: #820AD1;
+      --roxo-escuro: #5C0596;
+      --roxo-claro: #F5F5F5;
+      --texto: #111111;
+      --cinza: #6E6E73;
+      --borda: #E6E6EA;
+      --verde: #1E8E3E;
+      --branco: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #141418;
+      color: var(--texto);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--branco);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+      padding-bottom: 36px;
+      position: relative;
+    }
+
+    /* Topo roxo */
+    .top-header {
+      background: var(--roxo);
+      color: var(--branco);
+      padding: 20px 20px 26px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.16);
+      color: var(--branco);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(255,255,255,0.18);
+      color: var(--branco);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .top-icons {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--branco);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .greeting {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Seção Saldo */
+    .section {
+      padding: 20px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--roxo);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .balance-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .edit-balance-btn {
+      background: var(--roxo-claro);
+      color: var(--texto);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Carrossel de ações */
+    .actions-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--borda);
+      scrollbar-width: none;
+    }
+
+    .actions-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 72px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--roxo-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      color: var(--texto);
+    }
+
+    .action-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--texto);
+    }
+
+    /* Histórico */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tx-left {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--roxo-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tx-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .tx-sub {
+      font-size: 12px;
+      color: var(--cinza);
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      text-align: right;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tx-amount.positive {
+      color: var(--verde);
+    }
+
+    .tx-date {
+      font-size: 12px;
+      color: var(--cinza);
+      margin-top: 2px;
+    }
+
+    /* Modal / Fluxo Pix */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 99;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--branco);
+      border-radius: 22px 22px 0 0;
+      padding: 22px 20px 30px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--roxo-claro);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cinza);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #D5D5DC;
+      border-radius: 12px;
+      font-size: 15px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--roxo);
+      color: var(--branco);
+      border: none;
+      border-radius: 999px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--roxo-claro);
+      color: var(--texto);
+      border: none;
+      border-radius: 999px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .receipt-box {
+      background: #FAF8FC;
+      border: 1px dashed #C79CE6;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid #EFEAF4;
+      font-size: 13px;
+    }
+
+    .receipt-line:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-line span:first-child {
+      color: var(--cinza);
+    }
+
+    .receipt-line span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="top-bar">
+        <div class="avatar-wrap">
+          <button class="avatar-btn" id="avatarBtn" title="Alterar foto">
+            <span id="avatarInitials">M</span>
+          </button>
+          <input type="file" id="avatarInput" accept="image/*" hidden />
+          <div class="avatar-actions">
+            <button class="mini-btn" id="uploadAvatarBtn">Foto</button>
+            <button class="mini-btn" id="removeAvatarBtn">Remover</button>
+          </div>
+        </div>
+        <div class="top-icons">
+          <button class="icon-btn" id="toggleBalanceEye" title="Mostrar/ocultar saldo">👁️</button>
+          <button class="icon-btn" title="Ajuda">❓</button>
+        </div>
+      </div>
+      <div class="greeting">Olá, Matheus</div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-title">Conta</span>
+        <button class="link-btn" id="quickEditBalance">Editar saldo</button>
+      </div>
+      <div class="balance-row">
+        <div class="balance-value" id="balanceDisplay">R$ 4.850,00</div>
+        <button class="edit-balance-btn" id="editBalanceBtn">Alterar valor</button>
+      </div>
+    </section>
+
+    <nav class="actions-carousel" aria-label="Ações rápidas">
+      <button class="action-item" id="openPixBtn">
+        <span class="action-circle">❖</span>
+        <span class="action-label">Área Pix</span>
+      </button>
+      <button class="action-item" onclick="alert('Tela fictícia: Pagar')">
+        <span class="action-circle">▥</span>
+        <span class="action-label">Pagar</span>
+      </button>
+      <button class="action-item" onclick="alert('Tela fictícia: Transferir')">
+        <span class="action-circle">↗</span>
+        <span class="action-label">Transferir</span>
+      </button>
+      <button class="action-item" onclick="alert('Tela fictícia: Depositar')">
+        <span class="action-circle">↙</span>
+        <span class="action-label">Depositar</span>
+      </button>
+    </nav>
+
+    <section class="section" style="border-bottom: none;">
+      <div class="section-head">
+        <span class="section-title">Histórico</span>
+        <button class="link-btn" id="resetDefaultBtn">Restaurar padrão</button>
+      </div>
+      <div class="tx-list" id="txList"></div>
+    </section>
+  </div>
+
+  <!-- Modal Área Pix em 3 etapas + Comprovante -->
+  <div class="modal-backdrop" id="pixModal">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-title" id="pixModalTitle">Área Pix • Etapa 1 de 3</h2>
+        <button class="close-btn" id="closePixModal">✕</button>
+      </div>
+      <div id="pixStepContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "matheus_carteira_v1";
+
+    const defaultState = {
+      balance: 4850.00,
+      hidden: false,
+      avatarDataUrl: null,
+      transactions: [
+        {
+          id: 1,
+          title: "Transferência recebida",
+          subtitle: "Lucas Almeida • Pix",
+          amount: 1250.00,
+          date: "Hoje",
+          type: "in"
+        },
+        {
+          id: 2,
+          title: "Pagamento de conta",
+          subtitle: "Energia Elétrica",
+          amount: -149.90,
+          date: "Ontem",
+          type: "out"
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Erro ao salvar no localStorage:", e);
+      }
+    }
+
+    function formatBRL(value) {
+      const sign = value < 0 ? "- " : "";
+      return sign + Math.abs(value).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function renderAvatar() {
+      const btn = document.getElementById("avatarBtn");
+      if (state.avatarDataUrl) {
+        btn.innerHTML = `<img src="${state.avatarDataUrl}" alt="Foto de Matheus" />`;
+      } else {
+        btn.innerHTML = `<span id="avatarInitials">M</span>`;
+      }
+    }
+
+    function renderBalance() {
+      const el = document.getElementById("balanceDisplay");
+      el.textContent = state.hidden ? "••••••" : formatBRL(state.balance);
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById("txList");
+      list.innerHTML = state.transactions.map(tx => {
+        const isPos = tx.amount >= 0;
+        const formattedAmt = isPos
+          ? `+ ${formatBRL(tx.amount)}`
+          : formatBRL(tx.amount);
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-icon">${isPos ? "↓" : "↑"}</div>
+              <div>
+                <div class="tx-title">${tx.title}</div>
+                <div class="tx-sub">${tx.subtitle}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${isPos ? "positive" : ""}">${formattedAmt}</div>
+              <div class="tx-date">${tx.date}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderAvatar();
+      renderBalance();
+      renderTransactions();
+    }
+
+    // Avatar upload / remover
+    const avatarInput = document.getElementById("avatarInput");
+    document.getElementById("uploadAvatarBtn").addEventListener("click", () => avatarInput.click());
+    document.getElementById("avatarBtn").addEventListener("click", () => avatarInput.click());
+
+    avatarInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.avatarDataUrl = reader.result;
+        saveState();
+        renderAvatar();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("removeAvatarBtn").addEventListener("click", () => {
+      state.avatarDataUrl = null;
+      avatarInput.value = "";
+      saveState();
+      renderAvatar();
+    });
+
+    // Saldo
+    document.getElementById("toggleBalanceEye").addEventListener("click", () => {
+      state.hidden = !state.hidden;
+      saveState();
+      renderBalance();
+    });
+
+    function askNewBalance() {
+      const current = state.balance.toFixed(2).replace(".", ",");
+      const input = prompt("Digite o novo saldo (ex: 4850,00):", current);
+      if (input === null) return;
+      const normalized = parseFloat(input.replace(/\./g, "").replace(",", "."));
+      if (Number.isNaN(normalized)) {
+        alert("Valor inválido.");
+        return;
+      }
+      state.balance = normalized;
+      saveState();
+      renderBalance();
+    }
+
+    document.getElementById("editBalanceBtn").addEventListener("click", askNewBalance);
+    document.getElementById("quickEditBalance").addEventListener("click", askNewBalance);
+
+    // Restaurar padrão
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      if (!confirm("Restaurar saldo, avatar e histórico padrão?")) return;
+      state = structuredClone(defaultState);
+      saveState();
+      renderAll();
+    });
+
+    // Fluxo Pix em 3 etapas + comprovante
+    const pixModal = document.getElementById("pixModal");
+    const pixStepContent = document.getElementById("pixStepContent");
+    const pixModalTitle = document.getElementById("pixModalTitle");
+
+    let pixDraft = {
+      key: "",
+      recipient: "",
+      amount: ""
+    };
+
+    function openPix() {
+      pixDraft = { key: "", recipient: "", amount: "" };
+      pixModal.classList.add("active");
+      renderPixStep1();
+    }
+
+    function closePix() {
+      pixModal.classList.remove("active");
+    }
+
+    document.getElementById("openPixBtn").addEventListener("click", openPix);
+    document.getElementById("closePixModal").addEventListener("click", closePix);
+    pixModal.addEventListener("click", (e) => {
+      if (e.target === pixModal) closePix();
+    });
+
+    function renderPixStep1() {
+      pixModalTitle.textContent = "Área Pix • Etapa 1 de 3";
+      pixStepContent.innerHTML = `
+        <div class="field">
+          <label>Chave Pix ou recebedor</label>
+          <input type="text" id="pixKeyInput" placeholder="Ex: contato@exemplo.com ou CPF/Celular" value="${pixDraft.key}" />
+        </div>
+        <div class="field">
+          <label>Nome do recebedor</label>
+          <input type="text" id="pixRecipientInput" placeholder="Ex: Marina Silva" value="${pixDraft.recipient}" />
+        </div>
+        <button class="btn-primary" id="toStep2Btn">Continuar</button>
+      `;
+      document.getElementById("toStep2Btn").addEventListener("click", () => {
+        const keyVal = document.getElementById("pixKeyInput").value.trim();
+        const recVal = document.getElementById("pixRecipientInput").value.trim();
+        if (!keyVal && !recVal) {
+          alert("Preencha ao menos a chave Pix ou o nome do recebedor.");
+          return;
+        }
+        pixDraft.key = keyVal || "Chave informada";
+        pixDraft.recipient = recVal || keyVal;
+        renderPixStep2();
+      });
+    }
+
+    function renderPixStep2() {
+      pixModalTitle.textContent = "Área Pix • Etapa 2 de 3";
+      pixStepContent.innerHTML = `
+        <p class="tx-sub" style="margin-bottom:12px;">Enviando para <strong>${pixDraft.recipient}</strong></p>
+        <div class="field">
+          <label>Valor da transferência (R$)</label>
+          <input type="text" id="pixAmountInput" inputmode="decimal" placeholder="Ex: 150,00" value="${pixDraft.amount}" />
+        </div>
+        <button class="btn-primary" id="toStep3Btn">Revisar transferência</button>
+        <button class="btn-secondary" id="backToStep1Btn">Voltar</button>
+      `;
+      document.getElementById("backToStep1Btn").addEventListener("click", renderPixStep1);
+      document.getElementById("toStep3Btn").addEventListener("click", () => {
+        const rawAmt = document.getElementById("pixAmountInput").value.trim();
+        const parsed = parseFloat(rawAmt.replace(/\./g, "").replace(",", "."));
+        if (Number.isNaN(parsed) || parsed <= 0) {
+          alert("Digite um valor válido maior que zero.");
+          return;
+        }
+        pixDraft.amount = parsed;
+        renderPixStep3();
+      });
+    }
+
+    function renderPixStep3() {
+      pixModalTitle.textContent = "Área Pix • Etapa 3 de 3 (Confirmação)";
+      pixStepContent.innerHTML = `
+        <div class="receipt-box">
+          <div class="receipt-line"><span>Recebedor</span><span>${pixDraft.recipient}</span></div>
+          <div class="receipt-line"><span>Chave Pix</span><span>${pixDraft.key}</span></div>
+          <div class="receipt-line"><span>Valor</span><span>${formatBRL(pixDraft.amount)}</span></div>
+          <div class="receipt-line"><span>De</span><span>Matheus</span></div>
+        </div>
+        <button class="btn-primary" id="confirmPixBtn">Confirmar e emitir comprovante</button>
+        <button class="btn-secondary" id="backToStep2Btn">Editar valor</button>
+      `;
+      document.getElementById("backToStep2Btn").addEventListener("click", renderPixStep2);
+      document.getElementById("confirmPixBtn").addEventListener("click", () => {
+        state.balance = Number((state.balance - pixDraft.amount).toFixed(2));
+        state.transactions.unshift({
+          id: Date.now(),
+          title: "Transferência enviada",
+          subtitle: `${pixDraft.recipient} • Pix`,
+          amount: -pixDraft.amount,
+          date: "Agora",
+          type: "out"
+        });
+        saveState();
+        renderAll();
+        renderPixReceipt();
+      });
+    }
+
+    function renderPixReceipt() {
+      pixModalTitle.textContent = "Comprovante Pix";
+      const now = new Date().toLocaleString("pt-BR");
+      const authCode = "E" + Math.random().toString(36).substring(2, 12).toUpperCase();
+      pixStepContent.innerHTML = `
+        <div class="receipt-box">
+          <div class="receipt-line"><span>Status</span><span style="color:#1E8E3E;">Transferência concluída</span></div>
+          <div class="receipt-line"><span>Valor</span><span>${formatBRL(pixDraft.amount)}</span></div>
+          <div class="receipt-line"><span>Recebedor</span><span>${pixDraft.recipient}</span></div>
+          <div class="receipt-line"><span>Chave Pix</span><span>${pixDraft.key}</span></div>
+          <div class="receipt-line"><span>Origem</span><span>Matheus</span></div>
+          <div class="receipt-line"><span>Data/Hora</span><span>${now}</span></div>
+          <div class="receipt-line"><span>ID da transação</span><span>${authCode}</span></div>
+        </div>
+        <button class="btn-primary" id="doneReceiptBtn">Concluir</button>
+      `;
+      document.getElementById("doneReceiptBtn").addEventListener("click", closePix);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+
+
